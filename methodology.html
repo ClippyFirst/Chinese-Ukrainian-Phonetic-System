@@ -1,200 +1,80 @@
 <!doctype html>
-<html lang="uk">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none';" />
-    <meta name="description" content="Пояснення й зіставлення трьох українських систем транскрипції китайської мови: Кірносової, Кірносової—Цісар та академічної системи ІС НАН України." />
-    <title>Методики транскрипції — 中文 / УКРАЇНСЬКА</title>
-    <link rel="stylesheet" href="./src/styles/main.css" />
-    <link rel="stylesheet" href="./src/styles/methodology.css" />
-    <link rel="stylesheet" href="./src/styles/redesign.css" />
-  </head>
-  <body>
-    <main class="page-shell methodology-shell">
-      <header class="site-header">
-        <div class="topline">
-          <a class="brand brand-link" href="./index.html" aria-label="На головну сторінку">
-            <span class="brand-mark" aria-hidden="true">中</span>
-            <span>中文 / УКРАЇНСЬКА</span>
-          </a>
-          <div class="topline-actions">
-            <nav class="site-nav" aria-label="Основна навігація">
-              <a href="./index.html">Конвертер</a>
-              <a href="./methodology.html" aria-current="page">Методики</a>
-            </nav>
-            <span class="local-badge"><i aria-hidden="true"></i> працює локально</span>
-          </div>
-        </div>
-        <div class="method-hero">
-          <p class="eyebrow">Довідник · джерела · зіставлення</p>
-          <h1>Три системи.<br /><em>Різні розв'язки.</em></h1>
-          <p class="subtitle">Як передають китайські склади українською мовою, чому результати не завжди збігаються та що саме можна побачити в конвертері для порівняння.</p>
-          <div class="hero-footnote"><span>МЕТОДОЛОГІЧНА НОТАТКА</span><span>Версія 1.0 · 2026</span></div>
-        </div>
-      </header>
+<html lang="uk"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Методологія фонетичного опрацювання китайської мови та її передачі українською.">
+<title>Методологія — Chinese for Ukrainians</title>
+<link rel="stylesheet" href="./src/styles/main.css"><link rel="stylesheet" href="./src/styles/methodology.css"><link rel="stylesheet" href="./src/styles/redesign.css">
+<script type="module" src="./src/methodology.js"></script>
+</head><body><main class="page-shell methodology-shell">
+<header class="site-header"><div class="topline"><a class="brand brand-link" href="./index.html"><span class="brand-mark">中</span><span>中文 / УКРАЇНСЬКА</span></a><div class="topline-actions"><nav class="site-nav"><a href="./index.html">Конвертер</a><a href="./methodology.html" aria-current="page">Методологія</a></nav><span class="local-badge">фонетичний довідник</span></div></div>
+<div class="method-hero"><p class="eyebrow">Фонетика · транскрипція · українська передача</p><h1>Методологія<br><em>китайської вимови.</em></h1><p class="subtitle">Послідовний опис шляху від китайського письма до читання, широкого IPA та трьох незалежних українських систем транскрибування.</p><div class="hero-footnote"><span>CHINESE → PINYIN → IPA → УКРАЇНСЬКА</span><span>Методологія системи</span></div></div></header>
 
-      <section class="method-intro" aria-labelledby="intro-heading">
-        <div class="method-section-head">
-          <span class="section-number">01</span>
-          <div><p class="section-kicker">Перед порівнянням</p><h2 id="intro-heading">Що саме ми порівнюємо?</h2></div>
-        </div>
-        <div class="intro-copy">
-          <p>Передавання китайської вимови українською мовою — це не механічна заміна латинських літер українськими. Китайська й українська мови мають різні звукові системи, тому для одного складу в системі піньїнь можуть існувати різні варіанти передавання українською. Відмінності стосуються, зокрема, приголосних, голосних, йотованих звуків, м’якості та способів передавання вимови, природних для українськомовного читача.</p>
-          <p>Ця сторінка зіставляє три системи, які в конвертері представлені окремими колонками: <strong>Кірносова (2009)</strong>, <strong>Кірносова—Цісар (2019)</strong> та <strong>АСТКС ІС НАН України (2019)</strong>. Вони не зливаються в одну «середню» транскрипцію: кожен результат відтворює відповідну колонку таблиці проєкту.</p>
-          <aside class="method-note"><strong>Важливо розрізняти</strong><span>Hanyu Pinyin — латинська система запису китайської вимови; IPA — міжнародний інструмент фонетичного опису; три українські колонки — практичні способи передати цю вимову засобами української графіки. Це пов’язані, але не взаємозамінні рівні.</span></aside>
-        </div>
-      </section>
+<section class="method-intro" aria-labelledby="s1"><div class="method-section-head"><span class="section-number">01</span><div><p class="section-kicker">Призначення</p><h2 id="s1">Вступ і призначення системи</h2></div></div><div class="intro-copy">
+<p>Chinese for Ukrainians — система фонетичного опрацювання китайського тексту з паралельним поданням Hanyu Pinyin, IPA та української передачі за трьома транскрипційними традиціями. Основний об'єкт — нормативна сучасна китайська мова путунхуа (普通话, Pǔtōnghuà), стандартна вимова, на якій ґрунтуються правила піньїнь і словникові читання проєкту.</p>
+<p>Система визначає читання ієрогліфів у контексті; подає сегментний склад і тональну характеристику у фонетичній нотації; передає відповідний склад українськими літерами відповідно до кожної з трьох реалізованих систем. Вона призначена для навчального читання, зіставлення транскрипцій, роботи з китайською лексикою та послідовного відтворення вимови українською.</p>
+<aside class="method-note"><strong>Три рівні подання</strong><span>Китайський ієрогліф — одиниця письма; Pinyin — стандартизований латинський запис складу; IPA — фонетичний опис звукової форми; українська транскрипція — графічне наближення вимови засобами української мови. Це пов'язані, але не взаємозамінні рівні.</span></aside></div></section>
 
-      <section class="method-section" aria-labelledby="systems-heading">
-        <div class="method-section-head">
-          <span class="section-number">02</span>
-          <div><p class="section-kicker">Три підходи</p><h2 id="systems-heading">Методики в контексті</h2></div>
-        </div>
-        <div class="system-grid">
-          <article class="system-card">
-            <div class="system-top"><span class="system-year">2009</span><span class="system-no">A</span></div>
-            <h3>Надія Кірносова</h3>
-            <p class="system-source">«Засади транскрибування китайської лексики українською мовою»</p>
-            <p>Наукова праця, присвячена принципам передавання китайської лексики українською. У конвертері ця методика відображена окремою колонкою, щоб її рішення можна було зіставити з пізнішими варіантами на однаковому матеріалі.</p>
-            <a class="text-link" href="https://nasplib.isofts.kiev.ua/bitstreams/e3cc5ddf-1548-45ff-856c-55cb34f722c7/download" target="_blank" rel="noreferrer">Повний текст статті PDF ↗</a> · <a class="text-link" href="https://sinologist.com.ua/zh/kirnosova-nadiia-anatoliivna-2/" target="_blank" rel="noreferrer">Бібліографічна довідка про авторку ↗</a>
-          </article>
-          <article class="system-card">
-            <div class="system-top"><span class="system-year">2019</span><span class="system-no">B</span></div>
-            <h3>Кірносова—Цісар</h3>
-            <p class="system-source">«Вихідні положення транскрипції з китайської мови на українську»</p>
-            <p>Окремо представлено варіант практичної транскрипції, пов’язаний із Надією Кірносовою та Наталією Цісар. Порівняння нижче показує конкретні відмінності між записами в таблиці; самі приклади не замінюють читання повного тексту праці.</p>
-            <a class="text-link" href="https://foreign-languages.karazin.ua/resources/38a431e26e297a45b2a1b5d0c7d34ac9.pdf" target="_blank" rel="noreferrer">Повний текст PDF · с. 65–66 ↗</a>
-          </article>
-          <article class="system-card">
-            <div class="system-top"><span class="system-year">2019</span><span class="system-no">C</span></div>
-            <h3>АСТКС · ІС НАН України</h3>
-            <p class="system-source">Академічна система транскрибування китайських слів та власних назв українською мовою</p>
-            <p>Систему затверджено в Інституті сходознавства ім. А. Ю. Кримського НАН України 26 червня 2019 року. На сторінці проєкту зазначено, що за основу взято систему І. К. Чирка, а таблицю складів і супровідні правила підготувала Є. В. Гобова.</p>
-            <a class="text-link" href="https://www.oriental-studies.org.ua/uk/затверджена-академічна-система-тран/" target="_blank" rel="noreferrer">Сторінка затвердження в Інституті сходознавства ↗</a> · <a class="text-link" href="https://drive.google.com/open?id=11KU4T2_TdFsIUIFw5zUYBtXfoZi01ZsM" target="_blank" rel="noreferrer">Таблиця АСТКС (PDF) ↗</a> · <a class="text-link" href="https://drive.google.com/open?id=1DHC2ykDoKCX99AIu2SVAhFHJMGKmw8uI" target="_blank" rel="noreferrer">DOCX ↗</a> · <a class="text-link" href="https://pinyin.in.ua/" target="_blank" rel="noreferrer">Інтерактивний ресурс АСТКС ↗</a>
-          </article>
-        </div>
-      </section>
+<section class="method-section" aria-labelledby="s2"><div class="method-section-head"><span class="section-number">02</span><div><p class="section-kicker">Теоретична основа</p><h2 id="s2">Фонетичний принцип і IPA</h2></div></div><div class="section-content">
+<p class="section-lead">Українська передача спирається на фонетичне прочитання китайського складу, а не на механічне озвучення латинських літер піньїнь. IPA — проміжне фонетичне представлення між визначеним читанням і українськими відповідниками.</p>
+<ol class="pipeline">
+<li><span class="pipeline-index">01</span><div><strong>Оригінальне китайське письмо</strong><p>Зберігається вихідний ієрогліфічний текст, пунктуація та неієрогліфічні фрагменти.</p></div></li>
+<li><span class="pipeline-index">02</span><div><strong>Визначення читання та Pinyin</strong><p>Для кожної ієрогліфічної позиції встановлюється складове читання; контекстні читання обробляються вимовним рушієм, тон зберігається окремо.</p></div></li>
+<li><span class="pipeline-index">03</span><div><strong>Сегментний запис IPA</strong><p>Нормалізований Pinyin перетворюється на широке практичне IPA-представлення; тональний контур приєднується окремо й не змінює сегментного ключа.</p></div></li>
+<li><span class="pipeline-index">04</span><div><strong>Українська адаптація</strong><p>IPA-ключ шукається в окремій таблиці кожної системи. Три виходи не усереднюються й не підмінюють один одного.</p></div></li></ol>
+<h3>Принцип широкої транскрипції</h3><p>IPA відображає сегментну структуру складу та прийняту в проєкті широку вимовну конвенцію. Для апікальних голосних після ретрофлексних ініціалей застосовується складотворче <code>ɻ̩</code>, після зубно-альвеолярних — <code>ɹ̩</code>. Самостійні складові носові подаються як <code>m̩</code>, <code>n̩</code>, <code>ŋ̍</code>.</p>
+<p>Тонові контури в IPA: перший — <code>˥</code>, другий — <code>˧˥</code>, третій — <code>˨˩˦</code>, четвертий — <code>˥˩</code>. Нейтральний тон не отримує повного лексичного контуру. Українська тонова діакритика є окремим оформленням і не змінює сегментної основи відповідника.</p>
+<aside class="method-note"><strong>Розмежування записів</strong><span>Pinyin <code>zhong</code> не читається як назви латинських літер: його звуковий склад спершу описується через IPA, а тоді передається за таблицею обраної української системи.</span></aside></div></section>
 
-      <section class="method-section" aria-labelledby="matrix-heading">
-        <div class="method-section-head">
-          <span class="section-number">03</span>
-          <div><p class="section-kicker">Матриця порівняння</p><h2 id="matrix-heading">На які запитання відповідає кожна система?</h2></div>
-        </div>
-        <div class="section-content">
-        <p class="section-lead">Матриця дає змогу зіставити бібліографічні відомості, результати роботи конвертера та питання, для відповіді на які потрібно окремо дослідити першоджерела. Вона не оцінює системи й не проголошує жодну з них найкращою в усіх випадках.</p>
-        <div class="table-scroll" role="region" aria-label="Порівняльна таблиця систем транскрипції" tabindex="0">
-          <table class="method-table">
-            <thead><tr><th scope="col">Критерій</th><th scope="col">Кірносова · 2009</th><th scope="col">Кірносова—Цісар · 2019</th><th scope="col">АСТКС · 2019</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Тип джерела</th><td>Наукова стаття про засади транскрибування китайської лексики.</td><td>Публікація з вихідними положеннями української транскрипції.</td><td>Окрема академічна система з онлайн-таблицею та правилами.</td></tr>
-              <tr><th scope="row">Основне завдання</th><td>Обґрунтування принципів передавання китайської лексики українською.</td><td>Формулювання підходу до практичної транскрипції.</td><td>Уніфікована передача китайських слів і власних назв українською.</td></tr>
-              <tr><th scope="row">Порівняння складів</th><td>Відображено в колонці «Кірносова».</td><td>Відображено в колонці «Кірносова—Цісар».</td><td>Відображено в колонці «АСТКС».</td></tr>
-              <tr><th scope="row">Точність опису правил</th><td>Потребує посилання на конкретні сторінки статті для кожного узагальнення.</td><td>Потребує звірки з повним текстом і конкретними сторінками.</td><td>Можна звіряти з правилами та таблицею офіційного ресурсу.</td></tr>
-              <tr><th scope="row">Що показує конвертер</th><td>Вихідний запис для відповідного складу за таблицею проєкту.</td><td>Вихідний запис за незалежною колонкою проєкту.</td><td>Вихідний запис за незалежною колонкою проєкту.</td></tr>
-              <tr><th scope="row">Чого не слід висновувати лише з таблиці</th><td colspan="3">Повну теоретичну аргументацію, сферу нормативної чинності, усі винятки для власних назв або загальну «кращість» системи. Для таких висновків потрібні першоджерела й аналіз конкретних правил.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="table-caption">Таблицю слід читати не як рейтинг. Вона показує, де зіставляються однакові одиниці, а де потрібна додаткова перевірка за першоджерелами.</p>
-        </div>
-      </section>
+<section class="method-section" aria-labelledby="s3"><div class="method-section-head"><span class="section-number">03</span><div><p class="section-kicker">Фонетичні відповідники</p><h2 id="s3">Таблиці основних відповідників</h2></div></div><div class="section-content">
+<p class="section-lead">Ініціалі й фіналі читаються як складова комбінація. Значення графеми Pinyin визначається її позицією та сусідніми компонентами.</p>
+<h3>Приголосні ініціалі</h3><div class="table-scroll" role="region" tabindex="0"><table class="method-table"><thead><tr><th>Pinyin</th><th>IPA</th><th>Характеристика</th></tr></thead><tbody>
+<tr><td>b / p</td><td>p / pʰ</td><td>губні непридиховий і придиховий проривні</td></tr><tr><td>d / t</td><td>t / tʰ</td><td>передньоязикові непридиховий і придиховий проривні</td></tr><tr><td>g / k</td><td>k / kʰ</td><td>задньоязикові непридиховий і придиховий проривні</td></tr><tr><td>m, n, l, f, h</td><td>m, n, l, f, x</td><td>носові, боковий, губно-зубний і задньоязиковий щілинний</td></tr><tr><td>j / q / x</td><td>tɕ / tɕʰ / ɕ</td><td>альвеоло-палатальний ряд</td></tr><tr><td>zh / ch / sh / r</td><td>ʈʂ / ʈʂʰ / ʂ / ɹ</td><td>ретрофлексний ряд</td></tr><tr><td>z / c / s</td><td>ts / tsʰ / s</td><td>зубно-альвеолярний ряд</td></tr></tbody></table></div>
+<h3>Голосні та фіналі</h3><div class="table-scroll" role="region" tabindex="0"><table class="method-table"><thead><tr><th>Pinyin</th><th>IPA</th><th>Приклади</th></tr></thead><tbody>
+<tr><td>a, o, e, i, u, ü</td><td>a, ɔ, ɤ, i, u, y</td><td>ma, bo, ge, mi, gu, lü</td></tr><tr><td>ai, ei, ao, ou</td><td>aɪ, eɪ, ɑʊ, oʊ</td><td>mai, bei, mao, dou</td></tr><tr><td>an, en, ang, eng</td><td>an, ən, ɑŋ, əŋ</td><td>ban, ben, bang, beng</td></tr><tr><td>ia, ie, iao, iu</td><td>ja, jɛ, jɑʊ, joʊ</td><td>jia, jie, jiao, jiu</td></tr><tr><td>ian, in, iang, ing, iong</td><td>jɛn, in, jɑŋ, iŋ, jʊŋ</td><td>jian, jin, jiang, jing, jiong</td></tr><tr><td>ua, uo, uai, ui</td><td>wa, uɔ, waɪ, weɪ</td><td>gua, guo, guai, gui</td></tr><tr><td>uan, un, uang, ong</td><td>wan, wən, wɑŋ, ʊŋ</td><td>duan, dun, guang, dong</td></tr><tr><td>üe, üan, ün</td><td>ɥɛ, ɥɛn, yn</td><td>jue, juan, jun</td></tr><tr><td>er</td><td>əɹ</td><td>er</td></tr><tr><td>складові m, n, ng</td><td>m̩, n̩, ŋ̍</td><td>самостійні складові форми</td></tr></tbody></table></div>
+<h3>Приклади IPA → українська передача</h3><div class="table-scroll" role="region" tabindex="0"><table class="method-table"><thead><tr><th>Pinyin</th><th>IPA</th><th>Кірносова</th><th>Кірносова—Цісар</th><th>НАНУ</th></tr></thead><tbody>
+<tr><td>ji</td><td>tɕi</td><td>цзі</td><td>дзі</td><td>цзі</td></tr><tr><td>zhi</td><td>ʈʂɻ̩</td><td>чжи</td><td>джи</td><td>чжи</td></tr><tr><td>zi</td><td>tsɹ̩</td><td>цзи</td><td>дзи</td><td>цзи</td></tr><tr><td>chong</td><td>ʈʂʰʊŋ</td><td>чун</td><td>чон</td><td>чун</td></tr><tr><td>chuo</td><td>ʈʂʰuɔ</td><td>чуо</td><td>чво</td><td>чо</td></tr><tr><td>bie</td><td>pjɛ</td><td>б'є</td><td>б'є</td><td>бє</td></tr><tr><td>ou</td><td>oʊ</td><td>оу</td><td>ов</td><td>оу</td></tr></tbody></table></div>
+</div></section>
 
-      <section class="method-section" aria-labelledby="examples-heading">
-        <div class="method-section-head">
-          <span class="section-number">04</span>
-          <div><p class="section-kicker">Приклади з даних</p><h2 id="examples-heading">Один склад у піньїнь — три варіанти запису українською</h2></div>
-        </div>
-        <div class="section-content">
-        <p class="section-lead">Нижче наведено приклади безпосередньо з таблиці <code>zh-in-ua.csv</code>. Вони демонструють відмінності в передаванні окремих складів, але не є повними китайськими словами й самі по собі не пояснюють, чому автори обрали саме такі форми.</p>
-        <div class="example-list">
-          <article class="example-row">
-            <div class="example-source"><span>ПІНЬЇНЬ</span><strong>chong</strong></div>
-            <div class="example-output"><span>Кірносова</span><strong>чун</strong></div>
-            <div class="example-output"><span>Кірносова—Цісар</span><strong>чон</strong></div>
-            <div class="example-output"><span>АСТКС</span><strong>чун</strong></div>
-          </article>
-          <article class="example-row">
-            <div class="example-source"><span>ПІНЬЇНЬ</span><strong>chuo</strong></div>
-            <div class="example-output"><span>Кірносова</span><strong>чуо</strong></div>
-            <div class="example-output"><span>Кірносова—Цісар</span><strong>чво</strong></div>
-            <div class="example-output"><span>АСТКС</span><strong>чо</strong></div>
-          </article>
-          <article class="example-row">
-            <div class="example-source"><span>ПІНЬЇНЬ</span><strong>ji</strong></div>
-            <div class="example-output"><span>Кірносова</span><strong>цзі</strong></div>
-            <div class="example-output"><span>Кірносова—Цісар</span><strong>дзі</strong></div>
-            <div class="example-output"><span>АСТКС</span><strong>цзі</strong></div>
-          </article>
-          <article class="example-row">
-            <div class="example-source"><span>ПІНЬЇНЬ</span><strong>bie</strong></div>
-            <div class="example-output"><span>Кірносова</span><strong>б'є</strong></div>
-            <div class="example-output"><span>Кірносова—Цісар</span><strong>б'є</strong></div>
-            <div class="example-output"><span>АСТКС</span><strong>бє</strong></div>
-          </article>
-        </div>
-        <div class="output-analysis">
-          <h3>Що відрізняється в таблиці проєкту</h3>
-          <p>Це спостереження за результатами з файлу CSV, а не реконструкція авторських мотивів. Воно показує, які елементи варто насамперед перевірити за першоджерелами.</p>
-          <div class="table-scroll" role="region" aria-label="Приклади розбіжностей у таблиці" tabindex="0">
-            <table class="method-table">
-              <thead><tr><th scope="col">Ділянка</th><th scope="col">Pinyin / приклади</th><th scope="col">Кірносова · 2009</th><th scope="col">Кірносова—Цісар · 2019</th><th scope="col">АСТКС · 2019</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Початкове j-</th><td>ji, jia, jie</td><td>цзі, цзя, цзє</td><td>дзі, дзя, дзє</td><td>цзі, цзя, цзє</td></tr>
-                <tr><th scope="row">Фіналь -ou</th><td>ou, chou, dou</td><td>оу, чоу, доу</td><td>ов, чов, дов</td><td>оу, чоу, доу</td></tr>
-                <tr><th scope="row">Фіналь -uo</th><td>chuo, duo, shuo</td><td>чуо, дуо, шуо</td><td>чво, дво, шво</td><td>чо, до, шо</td></tr>
-                <tr><th scope="row">Передавання ie</th><td>bie, mie, pie</td><td>б'є, м'є, п'є</td><td>б'є, м'є, п'є</td><td>бє, мє, пє</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="table-caption">У цих вибіркових прикладах Кірносова—Цісар використовує «д» у групі j- та «в» у фіналі -ou; в записах -uo колонка НАНУ скорочує послідовність порівняно з іншими двома. Це опис форм у поточній таблиці, а не висновок про теоретичну перевагу чи універсальне правило без перевірки першоджерел.</p>
-        </div>
-        <aside class="method-note"><strong>Як аналізувати розбіжності</strong><span>Спершу визначте, яка саме одиниця зіставляється; потім відкрийте першоджерело відповідної системи та знайдіть правило, що пояснює вибір. Не слід переносити правило однієї системи до іншої або автоматично вважати збіг двох колонок доказом правильності.</span></aside>
-        </div>
-      </section>
+<section class="method-section" aria-labelledby="s4"><div class="method-section-head"><span class="section-number">04</span><div><p class="section-kicker">Контекст складу</p><h2 id="s4">Позиційні правила</h2></div></div><div class="section-content">
+<p>Китайський склад у стандартній моделі складається з ініціалі (яка може бути відсутня), фіналі та тону. Фіналь може містити медіаль, голосний центр і кінцевий елемент. Тому транскрипція визначається для цілого складу, а не шляхом незалежного озвучення кожної літери.</p>
+<div class="table-scroll" role="region" tabindex="0"><table class="method-table"><thead><tr><th>Контекст</th><th>Позиційне правило</th><th>Приклади</th></tr></thead><tbody>
+<tr><th>j, q, x + u</th><td>Літера u передає передній огублений голосний ü.</td><td>ju → tɕy; qu → tɕʰy; xu → ɕy</td></tr><tr><th>Початкове y</th><td>Орфографічно позначає медіаль або голосний, а не завжди окремий приголосний.</td><td>yi → i; ya → ja; you → joʊ; yuan → ɥɛn</td></tr><tr><th>Початкове w</th><td>Позначає складову форму з /u/ або /w/ залежно від фіналі.</td><td>wu → u; wa → wa; wei → weɪ; wo → uɔ</td></tr><tr><th>zhi, chi, shi, ri</th><td>i після ретрофлексного ініціаля — складовий апікальний голосний, не звичайне [i].</td><td>zhi → ʈʂɻ̩; chi → ʈʂʰɻ̩; shi → ʂɻ̩; ri → ɻ̩</td></tr><tr><th>zi, ci, si</th><td>i після зубно-альвеолярних звуків має іншу апікальну реалізацію.</td><td>zi → tsɹ̩; ci → tsʰɹ̩; si → sɹ̩</td></tr><tr><th>bo, po, mo, fo</th><td>Орфографічне o після губних ініціалей відповідає фіналі /uɔ/.</td><td>bo → puɔ; po → pʰuɔ; mo → muɔ; fo → fuɔ</td></tr><tr><th>er та r-</th><td>Самостійне er відрізняється від початкового r із фіналлю e.</td><td>er → əɹ; re → ɹɤ</td></tr><tr><th>-n та -ng</th><td>Кінцеві носові мають різні місця творення.</td><td>an → an; ang → ɑŋ; en → ən; eng → əŋ</td></tr></tbody></table></div>
+<p>Один ієрогліф може мати кілька читань. Вибір залежить від слова, синтаксичного оточення й лексичного значення; рушій повертає контекстно визначене читання та може надавати альтернативи. Спрощене й традиційне письмо — різні графічні форми китайського письма, а не окремі вимовні системи.</p></div></section>
 
-      <section class="method-section" aria-labelledby="pipeline-heading">
-        <div class="method-section-head">
-          <span class="section-number">05</span>
-          <div><p class="section-kicker">Як читати конвертер</p><h2 id="pipeline-heading">Від китайського тексту до українського запису</h2></div>
-        </div>
-        <div class="section-content">
-        <ol class="pipeline">
-          <li><span class="pipeline-index">01</span><div><strong>Китайський текст</strong><p>Вхідні ієрогліфи залишаються вихідним матеріалом. Вони самі по собі не визначають усіх вимовних деталей без лексичного й контекстного читання.</p></div></li>
-          <li><span class="pipeline-index">02</span><div><strong>Hanyu Pinyin</strong><p>Програмний рушій добирає читання й показує латинський запис. Для багаточитних ієрогліфів автоматичний вибір може залежати від словникового покриття та контексту.</p></div></li>
-          <li><span class="pipeline-index">03</span><div><strong>IPA</strong><p>Фонетичне представлення допомагає зіставити звукові компоненти. У поточному конвертері це практичне наближення, а не вузька фонетична транскрипція конкретного мовця.</p></div></li>
-          <li><span class="pipeline-index">04</span><div><strong>Три українські системи</strong><p>Кожна колонка застосовує власну таблицю відповідників. Розбіжності залишаються видимими, а пропуски не заповнюються автоматично значеннями з інших колонок.</p></div></li>
-        </ol>
-        <p class="section-lead">Отже, конвертер призначений для порівняння результатів і первинного аналізу. Якщо потрібно передати власну назву в офіційному документі, точно процитувати наукове джерело або перевірити спірний варіант вимови, зверніться до першоджерела й урахуйте контекст конкретної одиниці.</p>
-        </div>
-      </section>
+<section class="method-section" aria-labelledby="s5"><div class="method-section-head"><span class="section-number">05</span><div><p class="section-kicker">Просодія та фонологія</p><h2 id="s5">Особливі фонетичні явища</h2></div></div><div class="section-content">
+<h3>Тони</h3><p>Путунхуа розрізняє чотири основні лексичні тони та нейтральний тон. Тон є частиною фонологічної форми складу й може розрізняти значення. У Pinyin він позначається діакритикою над голосною або цифрою після складу; у внутрішньому поданні системи тон зберігається окремо від сегментного ключа.</p>
+<div class="table-scroll" role="region" tabindex="0"><table class="method-table"><thead><tr><th>Тон</th><th>Pinyin</th><th>IPA-контур</th><th>Характеристика</th></tr></thead><tbody><tr><td>Перший</td><td>mā / ma1</td><td>˥</td><td>високий рівний</td></tr><tr><td>Другий</td><td>má / ma2</td><td>˧˥</td><td>висхідний</td></tr><tr><td>Третій</td><td>mǎ / ma3</td><td>˨˩˦</td><td>низький із підйомом у повній ізольованій формі</td></tr><tr><td>Четвертий</td><td>mà / ma4</td><td>˥˩</td><td>спадний</td></tr><tr><td>Нейтральний</td><td>ma / ma5</td><td>без повного фіксованого контуру</td><td>короткий і просодично залежний</td></tr></tbody></table></div>
+<h3>Тонові зміни в мовленні</h3><p>У зв'язному мовленні реалізація третього тону змінюється залежно від наступного тону; зміни відбуваються також у сполуках із 一 та 不. Нейтральний тон залежить від просодичної позиції й попереднього складу. Лексичний тон і поверхневий тон фрази — різні рівні опису: словниковий тон не є повною моделлю інтонаційного контуру висловлення.</p>
+<h3>Складова структура та артикуляційні контрасти</h3><p>Важливе протиставлення придихових і непридихових проривних та африкат. Воно не тотожне українському протиставленню дзвінких і глухих: Pinyin b/p, d/t, g/k, z/c, zh/ch і j/q кодують насамперед різний ступінь придиху. Окремо розрізняються ретрофлексний, зубно-альвеолярний та альвеоло-палатальний ряди.</p>
+<p>Медіалі /j/ та /ɥ/ беруть участь у формуванні фіналей; носові закінчення -n і -ng мають різну артикуляцію. Складові носові m, n та ng представлені окремими IPA-формами. Асиміляція, редукція й тонова коартикуляція у потоці мовлення залежать від темпу, наголосу та фонетичного оточення й розглядаються на рівні зв'язного мовлення.</p></div></section>
 
-      <section class="method-section sources-section" aria-labelledby="sources-heading">
-        <div class="method-section-head">
-          <span class="section-number">06</span>
-          <div><p class="section-kicker">Бібліографія та ресурси</p><h2 id="sources-heading">Джерела для перевірки</h2></div>
-        </div>
-        <div class="section-content">
-        <ol class="source-list">
-          <li><div><strong>Кірносова Н. А. Засади транскрибування китайської лексики українською мовою.</strong><p><em>Сходознавство</em>. 2009. Вип. 45–46. С. 38–57.</p><a class="text-link" href="https://nasplib.isofts.kiev.ua/bitstreams/e3cc5ddf-1548-45ff-856c-55cb34f722c7/download" target="_blank" rel="noreferrer">Повний текст статті PDF ↗</a> · <a class="text-link" href="https://sinologist.com.ua/zh/kirnosova-nadiia-anatoliivna-2/" target="_blank" rel="noreferrer">Бібліографічна сторінка авторки ↗</a> · <a class="text-link" href="https://scholar.google.com/scholar?q=%22Засади+транскрибування+китайської+лексики+українською+мовою%22" target="_blank" rel="noreferrer">Пошук публікації ↗</a></div></li>
-          <li><div><strong>«Вихідні положення транскрипції з китайської мови на українську».</strong><p>Кірносова Н. А., Цісар Н. З. У збірнику <em>Питання сходознавства в Україні</em>. 2019. С. 65–66. Повний текст конференційного видання доступний у репозитарії ХНУ імені В. Н. Каразіна; сторінки статті позначено в змісті збірника.</p><a class="text-link" href="https://foreign-languages.karazin.ua/resources/38a431e26e297a45b2a1b5d0c7d34ac9.pdf" target="_blank" rel="noreferrer">Відкрити повний текст PDF ↗</a> · <a class="text-link" href="https://scholar.google.com/scholar?q=%22Вихідні+положення+транскрипції+з+китайської+мови+на+українську%22" target="_blank" rel="noreferrer">Пошук публікації ↗</a></div></li>
-          <li><div><strong>Hobova, Y. (2019). Issues of rendering Chinese words by means of Ukrainian language.</strong><p><em>Chinese Studies</em>. DOI: 10.15407/chinesest2019.01.094. Дотичне дослідження проблем передавання китайської лексики; його не слід ототожнювати з жодною з трьох систем або використовувати як доказ їхнього походження без перевірки повного тексту.</p><a class="text-link" href="https://doi.org/10.15407/chinesest2019.01.094" target="_blank" rel="noreferrer">Відкрити публікацію за DOI ↗</a></div></li>
-          <li><div><strong>Академічна система транскрибування китайських слів та власних назв українською мовою (АСТКС).</strong><p>Інститут сходознавства ім. А. Ю. Кримського НАН України; затвердження 26 червня 2019 року, протокол № 4 — за відомостями ресурсу системи.</p><a class="text-link" href="https://www.oriental-studies.org.ua/uk/затверджена-академічна-система-тран/" target="_blank" rel="noreferrer">Сторінка затвердження в Інституті сходознавства ↗</a> · <a class="text-link" href="https://drive.google.com/open?id=11KU4T2_TdFsIUIFw5zUYBtXfoZi01ZsM" target="_blank" rel="noreferrer">Таблиця АСТКС (PDF) ↗</a> · <a class="text-link" href="https://drive.google.com/open?id=1DHC2ykDoKCX99AIu2SVAhFHJMGKmw8uI" target="_blank" rel="noreferrer">DOCX ↗</a> · <a class="text-link" href="https://pinyin.in.ua/" target="_blank" rel="noreferrer">Інтерактивний ресурс системи ↗</a></div></li>
-          <li><div><strong>Документація програмного шару.</strong><p>Опис того, як сайт обробляє Pinyin, практичний IPA, пропуски й дані таблиці.</p><a class="text-link" href="https://github.com/ClippyFirst/chinese-for-ukrainians/blob/main/docs/PHONETIC-REPRODUCIBILITY.md" target="_blank" rel="noreferrer">Політика відтворюваності ↗</a> · <a class="text-link" href="https://github.com/ClippyFirst/chinese-for-ukrainians/blob/main/zh-in-ua.csv" target="_blank" rel="noreferrer">Таблиця складів ↗</a></div></li>
-        </ol>
-        <aside class="source-caveat"><strong>Про доказовість</strong><p>Зміст і бібліографічні відомості подано як вступ до порівняння. Приклади в цьому матеріалі звірено з поточною CSV-таблицею проєкту. Для тверджень про конкретне фонетичне правило потрібне пряме посилання на відповідну сторінку або таблицю першоджерела; там, де такого посилання тут немає, сторінка не видає інтерпретацію за дослівне положення авторів.</p></aside>
-        </div>
-      </section>
+<section class="method-section" aria-labelledby="s6"><div class="method-section-head"><span class="section-number">06</span><div><p class="section-kicker">Від складу до тексту</p><h2 id="s6">Правила практичного написання</h2></div></div><div class="section-content">
+<ol class="pipeline"><li><span class="pipeline-index">01</span><div><strong>Зберегти вихідний текст</strong><p>Ієрогліфи, пробіли, пунктуація й фрагменти іншими системами письма зберігаються у відповідних позиціях.</p></div></li><li><span class="pipeline-index">02</span><div><strong>Визначити варіант письма</strong><p>Розпізнаються спрощені, традиційні, змішані та невизначені фрагменти; ручний вибір впливає на словникову обробку, але не переписує джерельний текст.</p></div></li><li><span class="pipeline-index">03</span><div><strong>Визначити читання</strong><p>Рушій повертає Pinyin та тон для кожної позиції з урахуванням словникового контексту.</p></div></li><li><span class="pipeline-index">04</span><div><strong>Побудувати IPA-ключ</strong><p>Тон нормалізується окремо; сегментний Pinyin перетворюється на IPA-ключ.</p></div></li><li><span class="pipeline-index">05</span><div><strong>Застосувати одну систему</strong><p>Кірносова, Кірносова—Цісар або НАНУ застосовується незалежно, без взаємного заповнення значень.</p></div></li><li><span class="pipeline-index">06</span><div><strong>Зібрати текстовий результат</strong><p>Складові відповідники поєднуються зі збереженням меж фрагментів і пунктуації; тонові позначки додаються відповідно до налаштування.</p></div></li></ol>
+<h3>Власні назви, словосполучення та фрази</h3><p>Власні назви опрацьовуються за тією самою послідовністю: встановлюється китайське читання, далі Pinyin та IPA, після чого застосовується конкретна українська таблиця. Для багаточитних ієрогліфів визначальним є читання в складі назви, а не ізольоване словникове значення. Усталені українські форми назв зіставляються з відповідною традицією передавання.</p>
+<p>У словосполученнях і фразах зберігаються межі фрагментів та пунктуація. Тонові зміни зв'язного мовлення не слід плутати з лексичним тоном словникової форми. Результат є транскрипційним поданням вимови, а не перекладом змісту.</p></div></section>
 
-      <section class="method-cta">
-        <div><p class="section-kicker">Для подальшого дослідження</p><h2>Перевірте будь-який склад у конвертері</h2><p>Порівняйте вихідні форми на одному матеріалі й відкрийте першоджерело, коли потрібне пояснення правила.</p></div>
-        <a class="feedback-link" href="./index.html">Відкрити конвертер <span aria-hidden="true">↗</span></a>
-      </section>
+<section class="method-section" aria-labelledby="s7"><div class="method-section-head"><span class="section-number">07</span><div><p class="section-kicker">Канонічна таблиця даних</p><h2 id="s7">Повна таблиця транскрипції</h2></div></div><div class="section-content">
+<p class="section-lead">Таблиця формується безпосередньо з канонічного <code>zh-in-ua.csv</code> і охоплює всі його рядки: Pinyin-ключ, IPA та три українські відповідники. Позиційні варіанти представлені повними складовими ключами.</p>
+<aside class="method-note"><strong>Як читати таблицю</strong><span>IPA наведено без тонового контуру, оскільки тон є окремою ознакою конкретного слововживання. Позначка «—» відтворює порожню клітинку вихідної таблиці й не заповнюється значенням іншої системи.</span></aside>
+<div class="table-scroll" role="region" aria-label="Повна таблиця відповідників" tabindex="0"><table class="method-table" id="full-transcription-table"><thead><tr><th>№</th><th>Pinyin</th><th>IPA</th><th>Кірносова</th><th>Кірносова—Цісар</th><th>НАНУ</th></tr></thead><tbody id="full-transcription-body"><tr><td colspan="6">Завантаження повної таблиці…</td></tr></tbody></table></div>
+<p class="table-caption" id="table-summary" aria-live="polite">Повний набір відповідників завантажується з канонічної таблиці.</p></div></section>
 
-      <footer class="site-footer" aria-label="Відомості про проєкт">
-        <div><strong>中文 / УКРАЇНСЬКА</strong><span>Довідкова сторінка про українські системи передачі китайської вимови.</span></div>
-        <div><span>© 2026 Vitalii Tkachuk · Всі права застережено</span><span><a href="https://github.com/ClippyFirst/chinese-for-ukrainians" target="_blank" rel="noreferrer">GitHub</a> · <a href="./index.html">Конвертер</a></span></div>
-      </footer>
-    </main>
-  </body>
-</html>
+<section class="method-section" aria-labelledby="s8"><div class="method-section-head"><span class="section-number">08</span><div><p class="section-kicker">Програмна реалізація</p><h2 id="s8">Рушії та українські адаптери</h2></div></div><div class="section-content">
+<p class="section-lead">У системі відокремлено визначення вимови, побудову IPA та українське графічне передавання. Вимовний рушій визначає читання; IPA-резолвер формує сегментний ключ; українські адаптери відображають цей ключ у відповідну систему.</p>
+<div class="system-grid">
+<article class="system-card"><div class="system-top"><span class="system-year">Веб</span><span class="system-no">01</span></div><h3>pinyin-pro</h3><p class="system-source">Основний рушій визначення Pinyin</p><p>Бібліотека <code>pinyin-pro</code> зі словником традиційних ієрогліфів опрацьовує китайський текст і повертає складові читання, тонові позначки та альтернативні читання багаточитних ієрогліфів. Вебреалізація використовує режим посимвольних результатів із контекстною сегментацією.</p></article>
+<article class="system-card"><div class="system-top"><span class="system-year">Python</span><span class="system-no">02</span></div><h3>pypinyin</h3><p class="system-source">Рушій офлайнової бібліотеки та CLI</p><p><code>pypinyin 0.55.0</code> використовується Python-реалізацією для пакетного перетворення. Це окремий рушій від браузерного pinyin-pro; між ними перевіряються спільні контрольні приклади, зокрема контекстні читання. Результати можуть відрізнятися для багаточитних слів і власних назв.</p></article>
+<article class="system-card"><div class="system-top"><span class="system-year">IPA</span><span class="system-no">03</span></div><h3>Авторський IPA-резолвер</h3><p class="system-source">Pinyin → широке IPA</p><p>Функція <code>pinyinToIPA</code> реалізує таблиці ініціалей, фіналей, складових носових, апікальних голосних і тонових контурів. Вона нормалізує діакритики та варіанти запису ü; спеціальні форми обробляються явно. Це фонетичний шар проєкту, а не зовнішній G2P-рушій.</p></article></div>
+<h3>Три незалежні українські адаптери</h3><div class="table-scroll" role="region" tabindex="0"><table class="method-table"><thead><tr><th>Адаптер</th><th>Джерело</th><th>Роль</th><th>Результат</th></tr></thead><tbody>
+<tr><th>Кірносова</th><td>Окрема колонка CSV</td><td>Зіставляє сегментний IPA-ключ із власним набором відповідників.</td><td>Український запис за системою Кірносової.</td></tr><tr><th>Кірносова—Цісар</th><td>Окрема колонка CSV</td><td>Незалежно зіставляє той самий IPA-ключ.</td><td>Український запис за системою Кірнової—Цісар.</td></tr><tr><th>НАНУ / АСТКС</th><td>Окрема колонка CSV</td><td>Застосовує академічний набір відповідників.</td><td>Український запис за АСТКС.</td></tr></tbody></table></div>
+<p>CSV є канонічним джерелом трьох українських наборів значень. Під час побудови адаптерів ключі Pinyin проходять через IPA-резолвер, а результат індексується за нормалізованим IPA. Кожен запис зберігає первісний Pinyin-ключ і номер рядка таблиці; колізії IPA-ключів відхиляються. Порожні значення залишаються окремими станами відповідної системи.</p>
+<h3>Послідовність взаємодії</h3><p>Вебконвертер: pinyin-pro → нормалізація читання й тону → сегментний IPA-ключ → три незалежні українські адаптери → паралельні результати. Python CLI використовує pypinyin як альтернативний вимовний рушій і реалізує ті самі ідентифікатори систем та канонічні українські таблиці у власному середовищі.</p></div></section>
+
+<section class="method-section" aria-labelledby="sources"><div class="method-section-head"><span class="section-number">ДОВІДКА</span><div><p class="section-kicker">Наукові та системні джерела</p><h2 id="sources">Першоджерела українських систем</h2></div></div><div class="section-content"><ol class="source-list">
+<li><div><strong>Надія Кірносова. «Засади транскрибування китайської лексики українською мовою».</strong><p><em>Сходознавство</em>, 2009, № 45–46, с. 38–57.</p><a class="text-link" href="https://nasplib.isofts.kiev.ua/bitstreams/e3cc5ddf-1548-45ff-856c-55cb34f722c7/download" target="_blank" rel="noreferrer">Повний текст статті ↗</a></div></li>
+<li><div><strong>Н. А. Кірносова, Н. З. Цісар. «Вихідні положення транскрипції з китайської мови на українську».</strong><p><em>Питання сходознавства в Україні</em>, 2019, с. 65–66.</p><a class="text-link" href="https://foreign-languages.karazin.ua/resources/38a431e26e297a45b2a1b5d0c7d34ac9.pdf" target="_blank" rel="noreferrer">Повний текст збірника PDF ↗</a></div></li>
+<li><div><strong>Академічна система транскрибування китайських слів та власних назв українською мовою (АСТКС).</strong><p>Інститут сходознавства ім. А. Ю. Кримського НАН України; затвердження 26 червня 2019 року.</p><a class="text-link" href="https://www.oriental-studies.org.ua/uk/затверджена-академічна-система-тран/" target="_blank" rel="noreferrer">Опис системи ↗</a> · <a class="text-link" href="https://drive.google.com/open?id=11KU4T2_TdFsIUIFw5zUYBtXfoZi01ZsM" target="_blank" rel="noreferrer">Таблиця АСТКС ↗</a> · <a class="text-link" href="https://pinyin.in.ua/" target="_blank" rel="noreferrer">Інтерактивна таблиця ↗</a></div></li>
+</ol></div></section>
+<section class="method-cta"><div><p class="section-kicker">Практичне застосування</p><h2>Перевірте китайський текст у конвертері</h2><p>Зіставте Pinyin, IPA та три українські варіанти для одного тексту.</p></div><a class="feedback-link" href="./index.html">Відкрити конвертер <span aria-hidden="true">↗</span></a></section>
+<footer class="site-footer"><div><strong>中文 / УКРАЇНСЬКА</strong><span>Методологія української передачі китайської вимови.</span></div><div><span>© 2026 Chinese for Ukrainians</span><span><a href="https://github.com/ClippyFirst/Chinese-Ukrainian-Phonetic-System" target="_blank" rel="noreferrer">GitHub</a> · <a href="./index.html">Конвертер</a></span></div></footer>
+</main></body></html>
