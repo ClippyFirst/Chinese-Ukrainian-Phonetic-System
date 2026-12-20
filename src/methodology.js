@@ -5,7 +5,7 @@ const body = document.querySelector('#full-transcription-body');
 const summary = document.querySelector('#table-summary');
 
 function parseRows(source) {
-  return source.replace(/^\\uFEFF/u, '').trim().split(/\\r?\\n/u).slice(1).map((line) => {
+  return source.replace(/^\uFEFF/u, '').trim().split(/\r?\n/u).slice(1).map((line) => {
     const [number, pinyin, kirnosova, kirnosovaTsisar, nanu] = line.split(';');
     return { number, pinyin, kirnosova, kirnosovaTsisar, nanu };
   });
