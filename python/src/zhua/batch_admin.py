@@ -191,7 +191,8 @@ def process_archive(archive: Path, output: Path, keep_extracted: bool = False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    repo_root = Path(__file__).resolve().parents[1]
+    cwd = Path.cwd()
+    repo_root = cwd if (cwd / ARCHIVE).is_file() else Path(__file__).resolve().parents[3]
     ap.add_argument("--archive", type=Path, default=repo_root / ARCHIVE)
     ap.add_argument("--output", type=Path, default=repo_root / "output" / "admin-batch")
     ap.add_argument("--keep-extracted", action="store_true")
@@ -199,7 +200,7 @@ def main():
     try:
         manifest = process_archive(args.archive, args.output, args.keep_extracted)
     except Exception as error:
-        ap.exit(1, f"ERROR: {type(error).__name__}: {error}\\n")
+        ap.exit(1, f"ERROR: {type(error).__name__}: {error}\n")
     print(f"Transcribed {manifest['records']:,} source fields.")
     print(f"CSV: {args.output / manifest['outputs'][1]}")
     print(f"JSONL: {args.output / manifest['outputs'][0]}")
