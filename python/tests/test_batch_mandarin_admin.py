@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "scripts/batch_mandarin_admin.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts/batch_mandarin_admin.py"
 SPEC = importlib.util.spec_from_file_location("batch_admin_runner", SCRIPT)
 RUNNER = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
