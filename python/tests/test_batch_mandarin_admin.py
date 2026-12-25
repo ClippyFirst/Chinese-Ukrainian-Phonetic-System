@@ -1,17 +1,12 @@
 from __future__ import annotations
 
-import importlib.util
 import json
 import zipfile
 from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts/batch_mandarin_admin.py"
-SPEC = importlib.util.spec_from_file_location("batch_admin_runner", SCRIPT)
-RUNNER = importlib.util.module_from_spec(SPEC)
-assert SPEC and SPEC.loader
-SPEC.loader.exec_module(RUNNER)
+from zhua import batch_admin as RUNNER
 
 
 def make_archive(path: Path) -> None:
