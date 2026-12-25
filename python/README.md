@@ -32,7 +32,7 @@ Place `full_admin_final_2022-compressed.zip` in the repository root. From the re
 cd python
 python -m pip install -e ".[batch]"
 cd ..
-python .\\scripts\\batch_mandarin_admin.py
+python scripts/batch_mandarin_admin.py
 ```
 
 The runner scans every supported text attribute and writes UTF-8 CSV, JSONL and a manifest to `output/admin-batch/`. It preserves the source file, record, field and archive SHA-256. Supported inputs include CSV/TSV/TXT, JSON/GeoJSON/JSONL/NDJSON, XML/KML/GML/OSM, SHP/DBF, XLSX and SQLite/GeoPackage. SHP/DBF and XLSX readers are optional dependencies installed by the `batch` extra. Unsupported file formats and per-file/per-field failures are listed in the manifest; review it before treating the export as complete. The output is a transcription dataset, not a translation or an adjudicated gazetteer.
