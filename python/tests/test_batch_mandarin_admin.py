@@ -62,3 +62,25 @@ def test_rejects_zip_path_traversal(tmp_path: Path) -> None:
     destination.mkdir()
     with pytest.raises(ValueError, match="Unsafe ZIP path"):
         RUNNER.extract_safely(archive, destination)
+
+def test_shapefile_and_xlsx_attributes(tmp_path: Path) -> None:
+    shapefile = pytest.importorskip("shapefile")
+    openpyxl = pytest.importorskip("openpyxl")
+    shape_base = tmp_path / "admin_places"
+    writer = shapefile.Writer(str(shape_base), encoding="utf-8")
+    writer.field("name", "C", size=80)
+    writer.point(0, 0)
+    writer.record("深圳")
+    writer.close()
+
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.append(["id", "name"])
+    sheet.append([1, "南京"])
+    workbook.save(tmp_path / "places.xlsx")
+
+    errors: list[dict] = []
+    skipped: list[dict] = []
+    rows = list(RUNNER.source_rows(tmp_path, errors, skipped))
+    assert {(row[2], row[3]) for row in rows} >= {("name", "深圳"), ("name", "南京")}
+    assert not errors
