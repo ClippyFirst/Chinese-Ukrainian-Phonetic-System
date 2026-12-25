@@ -136,36 +136,74 @@ def transcribe(text):
             "issues":p.get("issues",[]),"tokens":p.get("tokens",[]),
             "script_detected":p.get("detected_script")}
 
-def main():
-    ap=argparse.ArgumentParser(description=__doc__)
-    repo_root=Path(__file__).resolve().parents[1]
-    ap.add_argument("--archive",type=Path,default=repo_root / ARCHIVE)
-    ap.add_argument("--output",type=Path,default=repo_root / "output" / "admin-batch")
-    ap.add_argument("--keep-extracted",action="store_true")
-    a=ap.parse_args()
-    if not a.archive.is_file(): ap.error(f"Archive not found: {a.archive}")
-    digest=hashlib.sha256(a.archive.read_bytes()).hexdigest()
-    errors=[]
-    skipped=[]
+def process_archive(archive: Path, output: Path, keep_extracted: bool = False):
+    if not archive.is_file():
+        raise FileNotFoundError(f"Archive not found: {archive}")
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    errors = []
+    skipped = []
+    rows = []
     with tempfile.TemporaryDirectory(prefix="mandarin_admin_") as tmp:
-        root=Path(tmp)/"data"; root.mkdir()
-        extract_safely(a.archive,root)
-        rows=[]
-        for rel,n,field,source in source_rows(root,errors,skipped):
-            row={"source_file":rel,"record_index":n,"field":field,"source_text":source,
-                 "archive_sha256":digest,"record_id":len(rows)+1}
+        root = Path(tmp) / "data"
+        root.mkdir()
+        extract_safely(archive, root)
+        for rel, n, field, source in source_rows(root, errors, skipped):
+            row = {"source_file": rel, "record_index": n, "field": field,
+                   "source_text": source, "archive_sha256": digest,
+                   "record_id": len(rows) + 1}
             try:
-                row.update(transcribe(source)); rows.append(row)
+                row.update(transcribe(source))
+                rows.append(row)
             except Exception as error:
-                errors.append({"source_file":rel,"record_index":n,"field":field,"error":f"{type(error).__name__}: {error}"})
-        if not rows: raise SystemExit("No Han-containing fields found. Check the manifest for unsupported formats or decoding errors.")
-        a.output.mkdir(parents=True,exist_ok=True)
-        stem="mandarin"
-        with (a.output/f"{stem}_transcribed.jsonl").open("w",encoding="utf-8") as f:
-            for row in rows: f.write(json.dumps(row,ensure_ascii=False)+"\n")
-        with (a.output/f"{stem}_transcribed.csv").open("w",encoding="utf-8-sig",newline="") as f:
-            w=csv.DictWriter(f,fieldnames=list(dict.fromkeys(k for r in rows for k in r))); w.writeheader(); w.writerows({k:(json.dumps(v,ensure_ascii=False) if isinstance(v,(dict,list,tuple)) else v) for k,v in r.items()} for r in rows)
-        (a.output/f"{stem}_manifest.json").write_text(json.dumps({"archive":a.archive.name,"sha256":digest,"records":len(rows),"errors":errors,"skipped_files":skipped,"complete":bool(rows) and not errors and not skipped},ensure_ascii=False,indent=2),encoding="utf-8")
-        if a.keep_extracted: shutil.copytree(root,a.output/"extracted",dirs_exist_ok=True)
-    print(f"Transcribed {len(rows):,} source fields. Results: {a.output.resolve()}")
+                errors.append({"source_file": rel, "record_index": n, "field": field,
+                               "error": f"{type(error).__name__}: {error}"})
+        if not rows:
+            raise RuntimeError("No Han-containing fields were transcribed. Inspect archive formats, encodings and errors.")
+        output.mkdir(parents=True, exist_ok=True)
+        stem = "mandarin"
+        jsonl_path = output / f"{stem}_transcribed.jsonl"
+        csv_path = output / f"{stem}_transcribed.csv"
+        with jsonl_path.open("w", encoding="utf-8") as stream:
+            for row in rows:
+                stream.write(json.dumps(row, ensure_ascii=False, default=str) + "\\n")
+        fieldnames = list(dict.fromkeys(key for row in rows for key in row))
+        with csv_path.open("w", encoding="utf-8-sig", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fieldnames)
+            writer.writeheader()
+            for row in rows:
+                writer.writerow({key: json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list, tuple)) else value
+                                 for key, value in row.items()})
+        if keep_extracted:
+            extracted_output = output / "extracted"
+            if extracted_output.exists():
+                shutil.rmtree(extracted_output)
+            shutil.copytree(root, extracted_output)
+    manifest = {
+        "archive": archive.name, "sha256": digest, "records": len(rows),
+        "errors": errors, "skipped_files": skipped,
+        "complete": bool(rows) and not errors and not skipped,
+        "outputs": [jsonl_path.name, csv_path.name],
+    }
+    (output / f"{stem}_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return manifest
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    repo_root = Path(__file__).resolve().parents[1]
+    ap.add_argument("--archive", type=Path, default=repo_root / ARCHIVE)
+    ap.add_argument("--output", type=Path, default=repo_root / "output" / "admin-batch")
+    ap.add_argument("--keep-extracted", action="store_true")
+    args = ap.parse_args()
+    try:
+        manifest = process_archive(args.archive, args.output, args.keep_extracted)
+    except Exception as error:
+        ap.exit(1, f"ERROR: {type(error).__name__}: {error}\\n")
+    print(f"Transcribed {manifest['records']:,} source fields.")
+    print(f"CSV: {args.output / manifest['outputs'][1]}")
+    print(f"JSONL: {args.output / manifest['outputs'][0]}")
+    print(f"Manifest: {args.output / 'mandarin_manifest.json'}")
+    if manifest["errors"] or manifest["skipped_files"]:
+        print(f"WARNING: {len(manifest['errors'])} errors; {len(manifest['skipped_files'])} unsupported files. Review the manifest.")
 if __name__=="__main__": main()
