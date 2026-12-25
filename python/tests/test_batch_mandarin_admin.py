@@ -60,5 +60,5 @@ def test_rejects_zip_path_traversal(tmp_path: Path) -> None:
         handle.writestr("../outside.txt", "unsafe")
     destination = tmp_path / "extract"
     destination.mkdir()
-    with pytest.raises(ValueError, match="Unsafe path"):
+    with pytest.raises(ValueError, match="Unsafe ZIP path"):
         RUNNER.extract_safely(archive, destination)
