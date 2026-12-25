@@ -5,7 +5,7 @@ import argparse, csv, hashlib, json, re, shutil, tempfile, zipfile
 from pathlib import Path, PurePosixPath
 
 ARCHIVE = "full_admin_final_2022-compressed.zip"
-HAN = re.compile(r"[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\U00020000-\\U0002FA1F\\U00030000-\\U000323AF]")
+HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\U00020000-\U0002FA1F\U00030000-\U000323AF]")
 TEXT_EXT = {".csv", ".tsv", ".txt", ".json", ".geojson", ".jsonl", ".ndjson"}
 
 def extract_safely(archive: Path, root: Path):
@@ -14,7 +14,7 @@ def extract_safely(archive: Path, root: Path):
         if bad: raise ValueError(f"ZIP CRC error: {bad}")
         for item in z.infolist():
             if item.is_dir(): continue
-            p = PurePosixPath(item.filename.replace("\\\\", "/"))
+            p = PurePosixPath(item.filename.replace("\\", "/"))
             if p.is_absolute() or ".." in p.parts: raise ValueError(f"Unsafe ZIP path: {item.filename}")
             dest = (root / Path(*p.parts)).resolve()
             if root.resolve() not in dest.parents: raise ValueError(f"Unsafe ZIP path: {item.filename}")
@@ -35,7 +35,7 @@ def source_rows(root):
         raw = f.read_text(encoding="utf-8-sig", errors="replace")
         if ext in {".csv", ".tsv"}:
             sample = raw[:8192]
-            try: delim = "\t" if ext == ".tsv" else csv.Sniffer().sniff(sample, delimiters=",;|\\t").delimiter
+            try: delim = "\t" if ext == ".tsv" else csv.Sniffer().sniff(sample, delimiters=",;|\t").delimiter
             except csv.Error: delim = ","
             for n,row in enumerate(csv.DictReader(raw.splitlines(), delimiter=delim), 2):
                 for k,v in row.items():
@@ -80,7 +80,7 @@ def main():
         a.output.mkdir(parents=True,exist_ok=True)
         stem="mandarin"
         with (a.output/f"{stem}_transcribed.jsonl").open("w",encoding="utf-8") as f:
-            for row in rows: f.write(json.dumps(row,ensure_ascii=False)+"\\n")
+            for row in rows: f.write(json.dumps(row,ensure_ascii=False)+"\n")
         with (a.output/f"{stem}_transcribed.csv").open("w",encoding="utf-8-sig",newline="") as f:
             w=csv.DictWriter(f,fieldnames=list(dict.fromkeys(k for r in rows for k in r))); w.writeheader(); w.writerows(rows)
         (a.output/f"{stem}_manifest.json").write_text(json.dumps({"archive":a.archive.name,"sha256":digest,"records":len(rows)},ensure_ascii=False,indent=2),encoding="utf-8")
