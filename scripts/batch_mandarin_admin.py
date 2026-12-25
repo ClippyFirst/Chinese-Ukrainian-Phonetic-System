@@ -165,7 +165,7 @@ def process_archive(archive: Path, output: Path, keep_extracted: bool = False):
         csv_path = output / f"{stem}_transcribed.csv"
         with jsonl_path.open("w", encoding="utf-8") as stream:
             for row in rows:
-                stream.write(json.dumps(row, ensure_ascii=False, default=str) + "\\n")
+                stream.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
         fieldnames = list(dict.fromkeys(key for row in rows for key in row))
         with csv_path.open("w", encoding="utf-8-sig", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=fieldnames)
