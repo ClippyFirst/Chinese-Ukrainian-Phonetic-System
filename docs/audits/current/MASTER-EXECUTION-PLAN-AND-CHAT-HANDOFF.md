@@ -573,3 +573,45 @@ See `docs/audits/current/OPEN-RESEARCH-GATES-2026-11-08.md` for the corpus contr
 - Current open gates: locked balanced G2P gold set; independently supported IPA targets; independent row-by-row collation of each Ukrainian method; same-corpus execution of g2pW/g2pM/g2pC; human screen-reader and physical-device QA; authenticated PyPI claimability/name decision.
 - Local clone/test execution remained unavailable in this environment due DNS resolution failure for github.com. Exact hosted Quality run supplies CI evidence for PR #55, not a substitute for independent linguistic review.
 - Current main SHA at merge: `49a5083076edafd71877824b3694bf0fba34f9e2`. This follow-up research branch is based on that merge commit; its own final SHA and PR Quality status must be recorded after review.
+
+---
+
+## Batch administrative archive continuation — 2026-12-26
+
+**Scope:** bring the Mandarin batch runner into parity with the optimized Cantonese runner without changing the Mandarin pronunciation engine, IPA adapter, three independent Ukrainian mappings, source provenance, or output contract.
+
+**Starting point:** default branch `main` at `bdd124141446ee69c2d7a6ef06ced01212193893`. Reused existing open PR [#58](https://github.com/ClippyFirst/Chinese-Ukrainian-Phonetic-System/pull/58) and its dedicated branch `data/admin-2022-batch-transcription`; no new branch or duplicate PR was created. The branch was 19 commits ahead and 0 behind at initial inspection; at final check it is 24 commits ahead and 0 behind. PR remains open and unmerged.
+
+### Task ledger
+
+| Task | Status | Result / evidence | Remaining acceptance |
+|---|---|---|---|
+| Preserve the existing Mandarin scanner, supported formats, optional readers, CLI entry point, and provenance contract | DONE_VERIFIED | Existing `python/src/zhua/batch_admin.py`, `scripts/batch_mandarin_admin.py`, `python/pyproject.toml`, and synthetic archive tests were reused; no second runner or parallel engine was introduced. | None for this scope. |
+| Remove full-result accumulation | DONE_VERIFIED | CSV and JSONL rows are now serialized inside the source-row iteration; the prior `rows = []` result accumulator is absent. Fixed `ROW_FIELDS` preserves a stable CSV schema. | Measure peak RAM on the real archive. |
+| Reuse exact duplicate Mandarin inputs | DONE_VERIFIED | `@lru_cache(maxsize=8192)` caches serialized results; `transcribe()` JSON-decodes a fresh object per call so token/issue structures are not shared. Tests cover one conversion for repeated input, object isolation, and cache metrics. | Observe hit/miss ratios on the real archive. |
+| Bound archive hashing and parse XML-family files incrementally | DONE_VERIFIED | SHA-256 uses 1 MiB reads; XML/KML/GML/OSM use `ElementTree.iterparse` and clear processed elements. Dedicated regression tests cover both paths. | Large real-file performance remains unmeasured. |
+| Correct cache-stat output/manifest contract | DONE_VERIFIED | CLI and manifest consistently use `transcription_cache_misses`, `duplicate_transcriptions_reused`, and `transcription_cache_max_entries`; regression test verifies CLI output. The stale `unique_texts_transcribed` key is absent from the runner. | None for the key mismatch. |
+| Python verification | DONE_VERIFIED | Quality run [51936554619](https://github.com/ClippyFirst/Chinese-Ukrainian-Phonetic-System/actions/runs/51936554619), exact PR head `6622f2652f4f264eea4d8f56767d207778a8b7f9): Python 3.10, 3.11, 3.12 and 3.13 matrix jobs each report 23 passed. The verify job also passed wheel build/install, sdist build/test, and the package test step (22 passed in that job's checkout). | No local run: this environment cannot resolve github.com for clone. |
+| Full repository quality workflow | BLOCKED / pre-existing baseline failure | The verify job stopped at `npm test`; the same two failures occur on the exact base `main` SHA `bdd124141446ee69c2d7a6ef06ced01212193893` (Quality run `51846311887`). Failing tests: `methodology page is a static, linked, source-aware page` and `methodology examples match the canonical CSV columns`. Benchmark, production build, release checks and browser steps were skipped after this failure. Do not attribute these failures to the batch-runner changes. | Repair or separately reconcile the two existing methodology-page tests, then rerun the full workflow. |
+| Process the real administrative archive | IN_PROGRESS | User reports a local run processed 3,271,240 source fields before the old CLI summary raised a stale-key `KeyError`; that earlier implementation retained all result rows in memory. The optimized code has synthetic/CI evidence only. | User must run the updated branch on the real archive and inspect `complete`, `errors`, `skipped_files`, record count, cache metrics, output sizes and available RAM. |
+| Fully stream every input format | DEFERRED | The current optimization intentionally mirrors the successful Cantonese design. Individual text files are still loaded before parsing; JSON/GeoJSON are materialized as complete objects. ZIP members are extracted to temporary disk. | Revisit only if a real individual input file causes memory pressure; then add streaming CSV/TSV/TXT/JSONL readers and a streaming JSON strategy with format-specific tests. |
+
+### Implementation details and limits
+
+- Output files remain `mandarin_transcribed.csv`, `mandarin_transcribed.jsonl`, and `mandarin_manifest.json` under `output/admin-batch/`.
+- Pinyin, IPA, Kirnosova, Kirnosova–Tsisar and NANU outputs remain generated by the existing Mandarin `zhua.convert()` engine. No phonetic mappings or linguistic claims were changed.
+- The bounded cache stores at most 8,192 serialized result values. Cache misses may include recomputation after eviction; they are deliberately not named “unique texts”.
+- Streaming output removes the need to retain millions of transcription result dictionaries, but it does not make all input parsing streaming. Temporary extraction requires enough disk space for the expanded archive.
+- No performance percentage or RAM reduction is claimed: no benchmark or peak-memory measurement on the real archive was available.
+- The final tested branch head for the latest run is `6622f2652f4f264eea4d8f56767d207778a8b7f9`. Subsequent PR description edits do not change that code SHA.
+
+### Commands and verification evidence
+
+- Local `git clone` was attempted but failed because this runtime could not resolve `github.com`; no local pytest or benchmark command is claimed.
+- Hosted CI: [Quality run 51936554619](https://github.com/ClippyFirst/Chinese-Ukrainian-Phonetic-System/actions/runs/51936554619). Python matrix: 23/23 on Python 3.10–3.13. Wheel and sdist build/install/test steps passed. Full workflow conclusion is failure solely at the JavaScript test step described above; later gates were skipped.
+- Baseline comparison: [Quality run 51846311887](https://github.com/ClippyFirst/Chinese-Ukrainian-Phonetic-System/actions/runs/51846311887) on the unchanged base `main` SHA fails the same two methodology tests (83 pass, 2 fail), confirming the blocker predates this PR.
+- The real 12 GB archive has not been reprocessed by this environment. Synthetic tests are not dataset-level acceptance evidence.
+
+### Next action
+
+Fetch and switch the local checkout to `data/admin-2022-batch-transcription`, pull the latest head, reinstall the editable optional extra, and run the script once against the existing archive. Do not repeat the full transcription if the output files and manifest from the earlier run are already complete; the old exception occurred in the final CLI print stage, after `process_archive()` had written its outputs. The optimized runner is a separate rerun only if the user wants to regenerate outputs with the bounded-memory writer and cache metrics.

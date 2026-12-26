@@ -23,3 +23,25 @@ The root `zh-in-ua.csv` is canonical. The package-data copy and `traditional-to-
 ## Data and licensing
 
 The root `zh-in-ua.csv` is the repository owner's original work and is included in this package with the owner's authorization. The repository MIT license covers project code; it does not automatically apply to the CSV, whose rights remain with its author unless a separate data license is chosen. The generated script-variant dictionary is derived from `@pinyin-pro/data` 1.3.1 and its ISC notice is included in `THIRD_PARTY_NOTICES.md`. See [the license and provenance note](../docs/LICENSE-AND-DATA-PROVENANCE.md).
+
+## Batch processing — 2022 administrative archive
+
+Place `full_admin_final_2022-compressed.zip` in the repository root. From the repository root, install the Python engine and optional archive-format readers:
+
+```powershell
+cd python
+python -m pip install -e ".[batch]"
+cd ..
+python scripts/batch_mandarin_admin.py
+```
+
+The runner writes UTF-8 CSV, JSONL and a manifest to `output/admin-batch/` while iterating the source fields; it does not retain the complete transcription result set in RAM. Exact repeated source strings use a bounded LRU cache (up to 8,192 entries), and cached JSON is decoded into fresh objects so mutable token/issue lists are never shared between output rows. XML/KML/GML/OSM inputs use incremental `iterparse`, and the archive SHA-256 is calculated in 1 MiB chunks. The manifest reports `transcription_cache_misses`, `duplicate_transcriptions_reused` and `transcription_cache_max_entries`, allowing cache effectiveness to be measured on the real archive. The runner preserves source file, record, field and archive SHA-256. Supported inputs include CSV/TSV/TXT, JSON/GeoJSON/JSONL/NDJSON, XML/KML/GML/OSM, SHP/DBF, XLSX and SQLite/GeoPackage. SHP/DBF and XLSX readers are optional dependencies installed by the `batch` extra. Unsupported file formats and per-file/per-field failures are listed in the manifest; review it before treating the export as complete. The output is a transcription dataset, not a translation or an adjudicated gazetteer. The text-file readers still load an individual source file before parsing, and JSON/GeoJSON documents are materialized as complete objects; this implementation bounds output-result memory but is not a fully streaming parser for every input format.
+
+
+### Batch CSV columns
+
+The batch CSV is intentionally compact and contains only these columns, in this exact order:
+
+`record_index,field,source_text,pinyin,ipa,ukrainian_kirnosova,ukrainian_kirnosova_tsisar,ukrainian_nanu`.
+
+Source-file provenance, archive SHA-256, record identifiers, script detection, tokens and issue diagnostics remain available in the JSONL output and manifest; they are not duplicated into the CSV.

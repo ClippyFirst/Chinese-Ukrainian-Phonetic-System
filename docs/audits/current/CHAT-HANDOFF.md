@@ -231,3 +231,41 @@ PR #55 is merged as `49a5083076edafd71877824b3694bf0fba34f9e2`. The independent 
 A separate benchmark source audit is in `MANDARIN-BENCHMARK-SOURCE-AUDIT-2026-11-08.md`. It identifies CPP, CVTE-Poly and AISHELL-3 as candidates with different evidence and licensing status. No third-party data was copied because exact dataset license/archive conditions were not fully verified. Do not claim G2P accuracy or engine superiority from the 10-case smoke fixture.
 
 Next genuine work: verify AISHELL-3 archive metadata/schema; obtain a license-cleared locked corpus; pin and run competing G2P engines on the same corpus; independently adjudicate IPA and each Ukrainian method; complete manual NVDA/VoiceOver/TalkBack and physical-device QA. Audio is not a mandatory blocker where documentary phonetic evidence suffices.
+
+---
+
+## Mandarin administrative batch runner — 2026-12-26
+
+The Mandarin batch runner in PR [#58](https://github.com/ClippyFirst/Chinese-Ukrainian-Phonetic-System/pull/58) has been updated to use the same large-batch output architecture as the Cantonese runner, while preserving the Mandarin `zhua` engine and all existing phonetic adapters.
+
+- Repository: `ClippyFirst/Chinese-Ukrainian-Phonetic-System`
+- Starting `main` SHA: `bdd124141446ee69c2d7a6ef06ced01212193893`
+- Working branch: `data/admin-2022-batch-transcription`
+- PR: #58 (open, unmerged)
+- Tested code head: `6622f2652f4f264eea4d8f56767d207778a8b7f9`
+- Quality run: [51936554619](https://github.com/ClippyFirst/Chinese-Ukrainian-Phonetic-System/actions/runs/51936554619)
+
+### Changes
+
+1. CSV and JSONL are written one completed row at a time; the old in-memory `rows` result list is removed.
+2. Exact repeated input strings use an LRU cache capped at 8,192 entries. JSON serialization plus decoding returns independent mutable result structures for each row.
+3. XML/KML/GML/OSM use incremental `iterparse` with element clearing.
+4. Archive SHA-256 uses 1 MiB chunks.
+5. Manifest and CLI share the current cache metric names: `transcription_cache_misses`, `duplicate_transcriptions_reused`, and `transcription_cache_max_entries`.
+6. Added regression coverage for duplicate reuse and isolation, XML incremental parsing, output files/manifest, CLI metric names, and chunked hashing.
+
+### Verification
+
+- Python 3.10, 3.11, 3.12 and 3.13 matrix jobs: **23 passed on each version**.
+- The verify job passed wheel build and clean-venv install, source distribution build/test, and its Python package test step (**22 passed** in that job).
+- The full Quality run is not green: JavaScript `npm test` fails on the same two methodology-page tests on unchanged base `main` SHA `bdd124141446ee69c2d7a6ef06ced01212193893` (baseline run [51846311887](https://github.com/ClippyFirst/Chinese-Ukrainian-Phonetic-System/actions/runs/51846311887), 83 pass / 2 fail). The failures are `methodology page is a static, linked, source-aware page` and `methodology examples match the canonical CSV columns`. Later benchmark/build/release/browser steps are skipped after this existing failure.
+- Local clone and local tests could not be run because this runtime cannot resolve github.com.
+- The real archive has not been rerun in CI. The user previously observed 3,271,240 source fields processed before the former CLI summary raised a stale-key `KeyError`; that old implementation wrote outputs only after retaining all result rows. The current branch fixes the key mismatch and removes that result accumulation.
+
+### Operational limits
+
+This implementation bounds output-result memory, not every parser's input memory. Individual CSV/TSV/TXT/JSONL files are still read as complete files; JSON/GeoJSON is fully materialized; ZIP members are extracted to temporary disk. The user reports an approximately 12 GB archive, so the real acceptance run must confirm available temporary disk space, final output files, manifest `complete`, errors/skipped files, record count, cache metrics and peak RAM. No speedup percentage or memory reduction measurement is claimed.
+
+### Local next step
+
+Do not repeat the old batch merely to work around the former final-print exception if its output files and manifest already exist: the exception happened after `process_archive()` returned and wrote them. To test the optimized architecture and regenerate with cache metrics, update the local checkout to the PR branch and run the script once; preserve the old outputs until the new manifest and files have been checked.
