@@ -79,3 +79,115 @@ def test_shapefile_and_xlsx_attributes(tmp_path: Path) -> None:
     rows = list(RUNNER.source_rows(tmp_path, errors, skipped))
     assert {(row[2], row[3]) for row in rows} >= {("name", "深圳"), ("name", "南京")}
     assert not errors
+
+
+def test_exact_duplicate_texts_reuse_transcription_without_sharing_mutable_results(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+    import zhua
+
+    calls: list[str] = []
+
+    def fake_convert(source: str):
+        calls.append(source)
+        payload = {
+            "pinyin": "běi jīng",
+            "ipa": "peɪ tɕiŋ",
+            "kirnosova": "бей цзін",
+            "kirnosova_tsisar": "бей цзін",
+            "nanu": "бей цзін",
+            "issues": [],
+            "tokens": [{"source": source}],
+            "detected_script": "simplified",
+        }
+        return SimpleNamespace(as_dict=lambda: payload)
+
+    monkeypatch.setattr(zhua, "convert", fake_convert)
+    first = RUNNER.transcribe("北京")
+    second = RUNNER.transcribe("北京")
+
+    assert calls == ["北京"]
+    first["tokens"][0]["source"] = "mutated"
+    assert second["tokens"][0]["source"] == "北京"
+    info = RUNNER._transcribe_cached.cache_info()
+    assert info.hits == 1
+    assert info.misses == 1
+    RUNNER._transcribe_cached.cache_clear()
+
+
+def test_xml_sources_are_parsed_incrementally(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    xml_file = tmp_path / "places.osm"
+    xml_file.write_text(
+        '<osm><node id="1"><tag k="name" v="北京"/></node>'
+        '<node id="2"><tag k="name" v="上海"/></node></osm>',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        RUNNER.ElementTree,
+        "fromstring",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("full-tree parser used")),
+    )
+
+    errors: list[dict] = []
+    skipped: list[dict] = []
+    rows = list(RUNNER.source_rows(tmp_path, errors, skipped))
+
+    assert {row[3] for row in rows} == {"北京", "上海"}
+    assert not errors
+
+
+def test_process_archive_streams_outputs_and_reports_cache_metrics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive = tmp_path / "full_admin_final_2022-compressed.zip"
+    output = tmp_path / "out"
+    make_archive(archive)
+    monkeypatch.setattr(
+        RUNNER,
+        "transcribe",
+        lambda value: {
+            "pinyin": value,
+            "ipa": "test",
+            "ukrainian_kirnosova": "test",
+            "ukrainian_kirnosova_tsisar": "test",
+            "ukrainian_nanu": "test",
+            "issues": [],
+            "tokens": [],
+            "script_detected": "simplified",
+        },
+    )
+
+    manifest = RUNNER.process_archive(archive, output)
+
+    assert manifest["records"] == 5
+    assert manifest["transcription_cache_misses"] == 0
+    assert manifest["duplicate_transcriptions_reused"] == 0
+    assert manifest["transcription_cache_max_entries"] == 8192
+    assert (output / "mandarin_transcribed.csv").is_file()
+    assert (output / "mandarin_transcribed.jsonl").is_file()
+    rows = [
+        json.loads(line)
+        for line in (output / "mandarin_transcribed.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert len(rows) == 5
+
+
+def test_main_prints_the_current_cache_metric_names(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    import sys
+
+    monkeypatch.setattr(
+        RUNNER,
+        "process_archive",
+        lambda *_args, **_kwargs: {
+            "records": 3,
+            "outputs": ["mandarin_transcribed.jsonl", "mandarin_transcribed.csv"],
+            "transcription_cache_misses": 2,
+            "duplicate_transcriptions_reused": 1,
+            "errors": [],
+            "skipped_files": [],
+        },
+    )
+    monkeypatch.setattr(sys, "argv", ["batch_mandarin_admin.py"])
+    RUNNER.main()
+    output = capsys.readouterr().out
+    assert "Transcription cache misses: 2" in output
+    assert "Repeated transcriptions reused: 1" in output
