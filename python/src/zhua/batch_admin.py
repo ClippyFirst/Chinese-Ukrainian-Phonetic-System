@@ -180,7 +180,7 @@ def process_archive(archive: Path, output: Path, keep_extracted: bool = False):
         stem = "mandarin"
         jsonl_path = output / f"{stem}_transcribed.jsonl"
         csv_path = output / f"{stem}_transcribed.csv"
-        with jsonl_path.open("w", encoding="utf-8", newline="\\n") as jsonl_stream, csv_path.open("w", encoding="utf-8-sig", newline="") as csv_stream:
+        with jsonl_path.open("w", encoding="utf-8", newline="\n") as jsonl_stream, csv_path.open("w", encoding="utf-8-sig", newline="") as csv_stream:
             writer = csv.DictWriter(csv_stream, fieldnames=ROW_FIELDS, extrasaction="ignore")
             writer.writeheader()
             for rel, n, field, source in source_rows(root, errors, skipped):
@@ -191,7 +191,7 @@ def process_archive(archive: Path, output: Path, keep_extracted: bool = False):
                 }
                 try:
                     row.update(transcribe(source))
-                    jsonl_stream.write(json.dumps(row, ensure_ascii=False, default=str) + "\\n")
+                    jsonl_stream.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
                     writer.writerow({
                         key: json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list, tuple)) else value
                         for key, value in row.items()
