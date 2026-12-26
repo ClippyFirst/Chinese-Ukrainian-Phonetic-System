@@ -16,6 +16,17 @@ ROW_FIELDS = [
     "script_detected",
 ]
 
+CSV_FIELDS = [
+    "record_index",
+    "field",
+    "source_text",
+    "pinyin",
+    "ipa",
+    "ukrainian_kirnosova",
+    "ukrainian_kirnosova_tsisar",
+    "ukrainian_nanu"
+]
+
 def extract_safely(archive: Path, root: Path):
     with zipfile.ZipFile(archive) as z:
         bad = z.testzip()
@@ -181,7 +192,7 @@ def process_archive(archive: Path, output: Path, keep_extracted: bool = False):
         jsonl_path = output / f"{stem}_transcribed.jsonl"
         csv_path = output / f"{stem}_transcribed.csv"
         with jsonl_path.open("w", encoding="utf-8", newline="\n") as jsonl_stream, csv_path.open("w", encoding="utf-8-sig", newline="") as csv_stream:
-            writer = csv.DictWriter(csv_stream, fieldnames=ROW_FIELDS, extrasaction="ignore")
+            writer = csv.DictWriter(csv_stream, fieldnames=CSV_FIELDS, extrasaction="ignore")
             writer.writeheader()
             for rel, n, field, source in source_rows(root, errors, skipped):
                 row = {
