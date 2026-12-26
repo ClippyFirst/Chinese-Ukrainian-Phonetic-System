@@ -2,12 +2,19 @@
 """Batch-transcribe Han text fields in full_admin_final_2022-compressed.zip."""
 from __future__ import annotations
 import argparse, csv, hashlib, io, json, re, shutil, sqlite3, tempfile, zipfile
+from functools import lru_cache
 from xml.etree import ElementTree
 from pathlib import Path, PurePosixPath
 
 ARCHIVE = "full_admin_final_2022-compressed.zip"
 HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\U00020000-\U0002FA1F\U00030000-\U000323AF]")
 TEXT_EXT = {".csv", ".tsv", ".txt", ".json", ".geojson", ".jsonl", ".ndjson"}
+ROW_FIELDS = [
+    "source_file", "record_index", "field", "source_text", "archive_sha256",
+    "record_id", "pinyin", "ipa", "ukrainian_kirnosova",
+    "ukrainian_kirnosova_tsisar", "ukrainian_nanu", "issues", "tokens",
+    "script_detected",
+]
 
 def extract_safely(archive: Path, root: Path):
     with zipfile.ZipFile(archive) as z:
@@ -75,13 +82,14 @@ def source_rows(root, errors, skipped):
                     for n, line in enumerate(raw.splitlines(), 1):
                         if HAN.search(line): yield rel, n, "line", line
             elif ext in {".xml", ".kml", ".gml", ".osm"}:
-                raw, _ = read_text(f)
-                root_element = ElementTree.fromstring(raw)
-                for n, element in enumerate(root_element.iter(), 1):
+                # iterparse avoids building a full in-memory XML tree for large OSM/GML files.
+                for n, (_, element) in enumerate(ElementTree.iterparse(f, events=("end",)), 1):
                     if element.text and HAN.search(element.text):
                         yield rel, n, f"{element.tag}#text", element.text.strip()
                     for key, value in element.attrib.items():
-                        if HAN.search(value): yield rel, n, f"{element.tag}@{key}", value
+                        if HAN.search(value):
+                            yield rel, n, f"{element.tag}@{key}", value
+                    element.clear()
             elif ext in {".shp", ".dbf"}:
                 try: import shapefile
                 except ImportError as error: raise RuntimeError("Install pyshp via the [batch] extra for SHP/DBF") from error
@@ -126,68 +134,96 @@ def source_rows(root, errors, skipped):
         except Exception as error:
             errors.append({"source_file": rel, "error": f"{type(error).__name__}: {error}"})
 
-def transcribe(text):
+@lru_cache(maxsize=8192)
+def _transcribe_cached(text):
+    """Cache exact repeated source strings; cached values are JSON-isolated on return."""
     import zhua
-    p = zhua.convert(text).as_dict()
-    return {"pinyin":p.get("pinyin"),"ipa":p.get("ipa"),
-            "ukrainian_kirnosova":p.get("kirnosova"),
-            "ukrainian_kirnosova_tsisar":p.get("kirnosova_tsisar"),
-            "ukrainian_nanu":p.get("nanu"),
-            "issues":p.get("issues",[]),"tokens":p.get("tokens",[]),
-            "script_detected":p.get("detected_script")}
+
+    result = zhua.convert(text).as_dict()
+    return json.dumps({
+        "pinyin": result.get("pinyin"),
+        "ipa": result.get("ipa"),
+        "ukrainian_kirnosova": result.get("kirnosova"),
+        "ukrainian_kirnosova_tsisar": result.get("kirnosova_tsisar"),
+        "ukrainian_nanu": result.get("nanu"),
+        "issues": result.get("issues", []),
+        "tokens": result.get("tokens", []),
+        "script_detected": result.get("detected_script"),
+    }, ensure_ascii=False, separators=(",", ":"))
+
+
+def transcribe(text):
+    # Decode a fresh object so repeated rows never share mutable token/issue lists.
+    return json.loads(_transcribe_cached(text))
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 def process_archive(archive: Path, output: Path, keep_extracted: bool = False):
     if not archive.is_file():
         raise FileNotFoundError(f"Archive not found: {archive}")
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    digest = _sha256_file(archive)
     errors = []
     skipped = []
-    rows = []
+    records = 0
+    _transcribe_cached.cache_clear()
     with tempfile.TemporaryDirectory(prefix="mandarin_admin_") as tmp:
         root = Path(tmp) / "data"
         root.mkdir()
         extract_safely(archive, root)
-        for rel, n, field, source in source_rows(root, errors, skipped):
-            row = {"source_file": rel, "record_index": n, "field": field,
-                   "source_text": source, "archive_sha256": digest,
-                   "record_id": len(rows) + 1}
-            try:
-                row.update(transcribe(source))
-                rows.append(row)
-            except Exception as error:
-                errors.append({"source_file": rel, "record_index": n, "field": field,
-                               "error": f"{type(error).__name__}: {error}"})
-        if not rows:
-            raise RuntimeError("No Han-containing fields were transcribed. Inspect archive formats, encodings and errors.")
         output.mkdir(parents=True, exist_ok=True)
         stem = "mandarin"
         jsonl_path = output / f"{stem}_transcribed.jsonl"
         csv_path = output / f"{stem}_transcribed.csv"
-        with jsonl_path.open("w", encoding="utf-8") as stream:
-            for row in rows:
-                stream.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
-        fieldnames = list(dict.fromkeys(key for row in rows for key in row))
-        with csv_path.open("w", encoding="utf-8-sig", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fieldnames)
+        with jsonl_path.open("w", encoding="utf-8", newline="\\n") as jsonl_stream, csv_path.open("w", encoding="utf-8-sig", newline="") as csv_stream:
+            writer = csv.DictWriter(csv_stream, fieldnames=ROW_FIELDS, extrasaction="ignore")
             writer.writeheader()
-            for row in rows:
-                writer.writerow({key: json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list, tuple)) else value
-                                 for key, value in row.items()})
+            for rel, n, field, source in source_rows(root, errors, skipped):
+                row = {
+                    "source_file": rel, "record_index": n, "field": field,
+                    "source_text": source, "archive_sha256": digest,
+                    "record_id": records + 1,
+                }
+                try:
+                    row.update(transcribe(source))
+                    jsonl_stream.write(json.dumps(row, ensure_ascii=False, default=str) + "\\n")
+                    writer.writerow({
+                        key: json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list, tuple)) else value
+                        for key, value in row.items()
+                    })
+                    records += 1
+                except Exception as error:
+                    errors.append({
+                        "source_file": rel, "record_index": n, "field": field,
+                        "error": f"{type(error).__name__}: {error}",
+                    })
         if keep_extracted:
             extracted_output = output / "extracted"
             if extracted_output.exists():
                 shutil.rmtree(extracted_output)
             shutil.copytree(root, extracted_output)
+    if not records:
+        raise RuntimeError("No Han-containing fields were transcribed. Inspect archive formats, encodings and errors.")
+    cache = _transcribe_cached.cache_info()
     manifest = {
-        "archive": archive.name, "sha256": digest, "records": len(rows),
+        "archive": archive.name, "sha256": digest, "records": records,
+        "transcription_cache_misses": cache.misses,
+        "duplicate_transcriptions_reused": cache.hits,
+        "transcription_cache_max_entries": cache.maxsize,
         "errors": errors, "skipped_files": skipped,
-        "complete": bool(rows) and not errors and not skipped,
+        "complete": bool(records) and not errors and not skipped,
         "outputs": [jsonl_path.name, csv_path.name],
     }
     (output / f"{stem}_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return manifest
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
@@ -202,6 +238,8 @@ def main():
     except Exception as error:
         ap.exit(1, f"ERROR: {type(error).__name__}: {error}\n")
     print(f"Transcribed {manifest['records']:,} source fields.")
+    print(f"Transcription cache misses: {manifest['transcription_cache_misses']:,}")
+    print(f"Repeated transcriptions reused: {manifest['duplicate_transcriptions_reused']:,}")
     print(f"CSV: {args.output / manifest['outputs'][1]}")
     print(f"JSONL: {args.output / manifest['outputs'][0]}")
     print(f"Manifest: {args.output / 'mandarin_manifest.json'}")
