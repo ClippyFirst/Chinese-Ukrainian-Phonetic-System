@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import zipfile
 from pathlib import Path
@@ -47,6 +48,16 @@ def test_process_archive_writes_provenance_and_manifest(tmp_path: Path, monkeypa
     assert len(rows) == 5
     assert all(row["archive_sha256"] == manifest["sha256"] for row in rows)
     assert all(row["source_file"] for row in rows)
+
+    with (output / "mandarin_transcribed.csv").open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        assert reader.fieldnames == ["record_index","field","source_text","pinyin","ipa","ukrainian_kirnosova","ukrainian_kirnosova_tsisar","ukrainian_nanu"]
+        csv_rows = list(reader)
+    assert len(csv_rows) == 5
+    assert set(csv_rows[0]) == set(["record_index","field","source_text","pinyin","ipa","ukrainian_kirnosova","ukrainian_kirnosova_tsisar","ukrainian_nanu"])
+    assert "archive_sha256" not in csv_rows[0]
+    assert "issues" not in csv_rows[0]
+    assert rows[0]["archive_sha256"] == manifest["sha256"]
 
 
 def test_rejects_zip_path_traversal(tmp_path: Path) -> None:
