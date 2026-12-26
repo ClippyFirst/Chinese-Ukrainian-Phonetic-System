@@ -102,6 +102,7 @@ def test_exact_duplicate_texts_reuse_transcription_without_sharing_mutable_resul
         return SimpleNamespace(as_dict=lambda: payload)
 
     monkeypatch.setattr(zhua, "convert", fake_convert)
+    RUNNER._transcribe_cached.cache_clear()
     first = RUNNER.transcribe("北京")
     second = RUNNER.transcribe("北京")
 
@@ -191,3 +192,21 @@ def test_main_prints_the_current_cache_metric_names(monkeypatch: pytest.MonkeyPa
     output = capsys.readouterr().out
     assert "Transcription cache misses: 2" in output
     assert "Repeated transcriptions reused: 1" in output
+
+
+
+def test_archive_sha256_reads_in_bounded_chunks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import hashlib
+
+    archive = tmp_path / "large-archive.bin"
+    payload = b"mandarin-admin-data" * 150_000
+    archive.write_bytes(payload)
+    expected = hashlib.sha256(payload).hexdigest()
+
+    monkeypatch.setattr(
+        Path,
+        "read_bytes",
+        lambda _self: (_ for _ in ()).throw(AssertionError("whole-file read used")),
+    )
+
+    assert RUNNER._sha256_file(archive) == expected
